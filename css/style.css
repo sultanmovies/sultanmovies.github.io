@@ -769,3 +769,5 @@ body[data-page="animation"] .card-meta{color:#d6b6c4}
 @media(max-width:700px){.sheet .sheet-hero{height:clamp(300px,92vw,380px)!important}}
 /* desktop hero: fill the viewport */
 @media (min-width:901px){.hero{height:100svh;min-height:100svh;max-height:none;padding-bottom:64px}.hero-bg img{object-position:center 15%}.hero-trailer{bottom:48px}}
+/* mobile hero: title below the header, chips on clean rows */
+@media(max-width:700px){.hero{max-height:none;min-height:46svh;padding-top:92px}.hero .meta-row{gap:5px}.hero .meta-row>span{padding:4px 8px;font-size:11.5px;white-space:nowrap;flex:none}.hero .meta-row .rating svg{width:11px;height:11px}}
