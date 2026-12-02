@@ -543,6 +543,7 @@ function showWatch(id){
 }
 function closePlayerUI(){
   if(!playerOverlay.classList.contains('open')) return;
+  if(typeof exitFs==='function' && inFs()) exitFs();
   video.pause();
   playerOverlay.classList.remove('open');
   document.title = 'Sultan Movies';
@@ -660,22 +661,59 @@ video.addEventListener('click', function(e){
   tapTimer = setTimeout(function(){ togglePlay(); showControls(); }, 260);
 });
 
-/* Fullscreen + landscape (Android), native fullscreen fallback (iOS) */
-function exitFs(){ if(document.exitFullscreen) document.exitFullscreen(); else if(document.webkitExitFullscreen) document.webkitExitFullscreen(); }
-function inFs(){ return document.fullscreenElement || document.webkitFullscreenElement; }
-document.getElementById('fsBtn').addEventListener('click', function(){
-  if(inFs()){ exitFs(); return; }
-  var req = playerBox.requestFullscreen || playerBox.webkitRequestFullscreen;
+/* Fullscreen: real fullscreen API, iPhone native fallback, then CSS pseudo-fullscreen */
+var pseudoFs = false;
+function nativeFsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement; }
+function inFs(){ return !!nativeFsEl() || pseudoFs; }
+function lockLandscape(){ try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(x){} }
+function unlockOrient(){ try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(x){} }
+function setPseudoFs(on){
+  pseudoFs = on;
+  playerBox.classList.toggle('pseudo-fs', on);
+  document.documentElement.classList.toggle('pseudo-fs-on', on);
+  syncFsIcons();
+}
+function syncFsIcons(){
+  var on = inFs();
+  document.querySelectorAll('.fs-toggle').forEach(function(b){ b.classList.toggle('is-fs', on); b.setAttribute('aria-label', on ? 'خروج من ملء الشاشة' : 'ملء الشاشة'); });
+}
+function exitFs(){
+  if(pseudoFs) setPseudoFs(false);
+  var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+  if(nativeFsEl() && ex){ try{ var p = ex.call(document); if(p && p.catch) p.catch(function(){}); }catch(x){} }
+  unlockOrient(); syncFsIcons();
+}
+function enterFs(){
+  var req = playerBox.requestFullscreen || playerBox.webkitRequestFullscreen || playerBox.msRequestFullscreen;
+  function fallback(){
+    if(video.webkitEnterFullscreen && !/iPad/.test(navigator.userAgent) && /iPhone|iPod/.test(navigator.userAgent)){ try{ video.webkitEnterFullscreen(); return; }catch(x){} }
+    setPseudoFs(true); lockLandscape();
+  }
   if(req){
-    var pr = req.call(playerBox);
-    Promise.resolve(pr).then(function(){
-      if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});
-    }).catch(function(){});
-  } else if(video.webkitEnterFullscreen){ video.webkitEnterFullscreen(); }
+    try{
+      var pr = req.call(playerBox);
+      Promise.resolve(pr).then(function(){ lockLandscape(); syncFsIcons(); }).catch(fallback);
+    }catch(x){ fallback(); }
+  } else fallback();
+}
+function toggleFs(){ if(inFs()) exitFs(); else enterFs(); showControls && showControls(); }
+document.querySelectorAll('.fs-toggle').forEach(function(b){
+  b.addEventListener('click', function(e){ e.stopPropagation(); toggleFs(); });
+  b.addEventListener('dblclick', function(e){ e.stopPropagation(); });
 });
-document.addEventListener('fullscreenchange', function(){
-  if(!inFs() && screen.orientation && screen.orientation.unlock){ try{ screen.orientation.unlock(); }catch(x){} }
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){
+  document.addEventListener(ev, function(){ if(!nativeFsEl()) unlockOrient(); syncFsIcons(); });
 });
+/* Rotating a phone to landscape while watching goes fullscreen; back to portrait leaves it */
+function onRotate(){
+  if(!playerOverlay.classList.contains('open')) return;
+  var land = window.innerWidth > window.innerHeight && window.innerHeight < 520;
+  if(land && !inFs()) setPseudoFs(true);
+  else if(!land && pseudoFs) setPseudoFs(false);
+}
+window.addEventListener('orientationchange', function(){ setTimeout(onRotate, 250); });
+window.addEventListener('resize', function(){ setTimeout(onRotate, 100); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && pseudoFs){ setPseudoFs(false); e.stopPropagation(); } }, true);
 var speeds = [1, 1.25, 1.5, 2, 0.5], speedIdx = 0;
 document.getElementById('speedBtn').addEventListener('click', function(){
   speedIdx = (speedIdx + 1) % speeds.length;
