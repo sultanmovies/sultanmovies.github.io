@@ -595,14 +595,12 @@ body.sub #browse .section-head p{font-size:14px}
 @media (pointer:coarse){
   .progress{height:56px}
   .controls{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
-  .ctrl-btn{min-width:44px;min-height:44px}
 }
 @media (max-width:640px){ .progress{height:52px} }
 
 /* ---------- Desktop tuning (1081px and up) ---------- */
 @media (min-width:1081px){
   :root{--gut:max(40px,calc((100vw - 1360px)/2))}
-  html{font-size:15px}
   .topbar{padding:10px var(--gut)}
   .nav a{font-size:14px;padding:8px 13px;min-height:38px}
   .hero{min-height:0;height:clamp(440px,62vh,620px);padding:90px var(--gut) 48px}
@@ -621,8 +619,8 @@ body.sub #browse .section-head p{font-size:14px}
   .card-meta{font-size:12px}
   footer .f-in{max-width:none;padding-inline:var(--gut)}
 }
-@media (min-width:1081px) and (max-width:1279px){ .grid{grid-template-columns:repeat(5,1fr)} .trend-grid .card{flex:0 0 calc((100% - 4*14px)/5)} }
-@media (min-width:1700px){ html{font-size:16px} .grid{grid-template-columns:repeat(7,1fr)} .trend-grid .card{flex:0 0 calc((100% - 6*14px)/7)} }
+
+
 
 /* ---------- Carousel rails ---------- */
 .rail{position:relative}
@@ -642,3 +640,37 @@ body.sub #browse .section-head p{font-size:14px}
 #trendBasis{display:none!important}
 .hero h1.ar-h1{font-family:"Tajawal",sans-serif;direction:rtl;text-align:right;font-weight:900}
 .hero-bg img{object-position:center 30%}
+
+/* ---------- Original card proportions (from the first file): 6 / 4 / 2 columns ---------- */
+.trend-grid{--g:12px;gap:var(--g)}
+.trend-grid .card,#trendGrid .card{flex:0 0 calc((100% - var(--g))/2)}
+.grid{grid-template-columns:repeat(2,1fr);gap:14px}
+.card .poster{border-radius:18px}
+.card-title{font-size:15.5px}.card-title.ar-title{font-size:17px}
+.card-meta{font-size:13px}
+@media (min-width:561px){
+  .trend-grid{--g:14px}
+  .trend-grid .card,#trendGrid .card{flex:0 0 calc((100% - 3*var(--g))/4)}
+  .grid{grid-template-columns:repeat(4,1fr);gap:18px}
+}
+@media (min-width:1081px){
+  .trend-grid{--g:18px}
+  .trend-grid .card{flex:0 0 calc((100% - 5*var(--g))/6)}
+  #trendGrid .card{flex:0 0 calc((100% - 4*var(--g))/5)}
+  .grid{grid-template-columns:repeat(6,1fr);gap:18px}
+  .card-title{font-size:15.5px}.card-title.ar-title{font-size:17px}.card-meta{font-size:13px}
+}
+/* ---------- Player controls must always fit: keep fullscreen visible ---------- */
+.ctrl-btn#fsBtn{flex:none;order:99}
+.time-label{min-width:0;flex:0 1 auto;white-space:nowrap}
+@media (max-width:760px){
+  .controls{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
+  .ctrl-row{gap:2px}
+  .ctrl-btn,.ctrl-btn#fsBtn,.ctrl-btn#muteBtn{width:38px;min-width:0;height:40px;min-height:40px}
+  .ctrl-btn.wide{width:auto;min-width:0;padding:0 3px;font-size:11px;height:40px;min-height:40px}
+  .ctrl-btn svg{width:22px;height:22px}
+  .ctrl-btn.wide svg{width:19px;height:19px}
+  .time-label{font-size:11px;margin-inline:2px}
+  .ctrl-spacer{min-width:0}
+}
+@media (pointer:coarse){ .ctrl-btn,.ctrl-btn#fsBtn{min-width:0} }
