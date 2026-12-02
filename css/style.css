@@ -748,3 +748,7 @@ body[data-page="animation"] .card-title{color:#ffe3a8}
 body[data-page="animation"] .card-meta{color:#d6b6c4}
 
 @media (min-width:1081px){body[data-page] .page-head{display:none}}
+
+/* Desktop hero: shorter so the first row of posters peeks above the fold */
+@media (min-width:901px){.hero{min-height:0;height:60svh;max-height:660px;padding-top:100px;padding-bottom:44px}.hero-trailer{bottom:44px}}
+#tbSub:empty{display:none}
