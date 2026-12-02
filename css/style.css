@@ -761,3 +761,9 @@ body[data-page="animation"] .card-meta{color:#d6b6c4}
 .player-box.yt-mode iframe#ytFrame{display:block}
 .player-box.yt-mode video,.player-box.yt-mode .controls,.player-box.yt-mode .big-play,.player-box.yt-mode #fsTop,.player-box.yt-mode #playerErr{display:none!important}
 .yt-credit{color:var(--mute);font-size:13px;margin:6px 0 0}
+/* Detail sheet: show the whole poster (no crop) over a blurred fill, any screen size */
+.sheet .sheet-hero{height:clamp(300px,46vw,400px)!important;overflow:hidden;background:#0c0e13!important}
+.sheet .sheet-hero::before{content:"";position:absolute;inset:-30px;background:var(--hbg) center/cover no-repeat;filter:blur(28px) saturate(1.1) brightness(.55);transform:scale(1.1)}
+.sheet .sheet-hero img{position:relative;z-index:1;object-fit:contain!important;object-position:center!important;opacity:1!important;padding:14px 0 54px}
+.sheet .sheet-hero::after{z-index:2}
+@media(max-width:700px){.sheet .sheet-hero{height:clamp(300px,92vw,380px)!important}}
