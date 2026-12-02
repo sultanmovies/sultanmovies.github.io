@@ -262,7 +262,7 @@ function openDetail(id, opt){
   var m = byId[id];
   var enCls = m.cat === 'foreign' ? ' class="en"' : '';
   document.getElementById('detailSheet').innerHTML =
-    '<div class="sheet-hero"><img src="'+m.img+'" alt="بوستر فيلم '+displayTitle(m)+'" decoding="async" />' +
+    '<div class="sheet-hero" style="--hbg:url(\''+m.img+'\')"><img src="'+m.img+'" alt="بوستر فيلم '+displayTitle(m)+'" decoding="async" />' +
     '<button class="close-x" type="button" data-close-detail aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<div class="sheet-body"><h2 class="'+titleCls(m,'ar-sheet','en-sheet')+'">'+displayTitle(m)+'</h2>' + (m.cat === 'foreign' ? '' : '<p class="en-sub">'+m.title+'</p>') +
     '<div class="meta-row"><span class="en" dir="ltr">'+m.year+'</span><span class="sep">·</span><span>'+m.genres.join('، ')+'</span><span class="sep">·</span><span class="rating">'+starSvg()+'<span class="en">'+m.rating.toFixed(1)+'</span></span></div>' +
@@ -310,7 +310,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(playe
 function startDownload(id, quality){
   var m = byId[id];
   if(!hasVideo(m)){ toast('الفيلم ده هيتضاف قريبًا'); return; }
-  if(m.yt){ toast('الفيلم ده للمشاهدة على يوتيوب فقط'); return; }
+  if(m.yt && !/^https:\/\/archive\.org\/download\//.test(m.video||'')){ toast('الفيلم ده للمشاهدة على يوتيوب فقط'); return; }
   { var al=document.createElement('a'); al.href=m.video; al.target='_blank'; al.rel='noopener'; al.setAttribute('download',''); document.body.appendChild(al); al.click(); al.remove(); toast('بدأ التحميل من أرشيف الإنترنت'); return; }
   toast('بنحاول نحمّل الملف المتاح للفيلم، من غير ضمان جودة محددة');
   fetch(m.video).then(function(r){ return r.blob(); }).then(function(blob){
@@ -533,7 +533,8 @@ function showWatch(id){
   else { pt.style.direction = 'rtl'; pt.style.fontFamily = "'Tajawal',sans-serif"; }
   var pb0 = document.querySelector('.player-box'), yf = document.getElementById('ytFrame');
   if(!yf){ yf = document.createElement('iframe'); yf.id='ytFrame'; yf.setAttribute('allow','accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen'); yf.setAttribute('allowfullscreen',''); yf.setAttribute('referrerpolicy','strict-origin-when-cross-origin'); yf.title='مشغل يوتيوب'; pb0.appendChild(yf); }
-  if(m.yt){ pb0.classList.add('yt-mode'); video.pause(); yf.src = 'https://www.youtube.com/embed/'+m.yt+'?rel=0&autoplay=1&hl=ar&cc_lang_pref=ar'; }
+  var useYt = !!m.yt && !/^https:\/\/archive\.org\/download\//.test(m.video||'');
+  if(useYt){ pb0.classList.add('yt-mode'); video.pause(); yf.src = 'https://www.youtube.com/embed/'+m.yt+'?rel=0&autoplay=1&hl=ar&cc_lang_pref=ar'; }
   else { pb0.classList.remove('yt-mode'); yf.removeAttribute('src'); if(video.getAttribute('src') !== m.video){ video.src = m.video; } }
   var pe=document.getElementById('playerErr'); if(pe) pe.style.display='none';
   var enCls = m.cat === 'foreign' ? ' class="en"' : '';
@@ -544,8 +545,8 @@ function showWatch(id){
     (!hasVideo(m) ? '<p class="sample-notice">الفيلم ده هيتضاف قريبًا.</p>' : '') +
     '<div class="sheet-secondary"><button class="btn-quiet" type="button" data-addlist="'+m.id+'">+ قائمتي</button>' +
     '<button class="btn-quiet" type="button" data-share="'+m.id+'">مشاركة</button>' +
-    (m.yt ? '' : '<button class="btn-quiet" type="button" data-dl="'+m.id+'" data-q="original">تحميل</button>') + '</div>' +
-    (m.yt ? '<p class="yt-credit">المصدر: القناة الرسمية للمخرج على يوتيوب.</p>' : '') +
+    (useYt ? '' : '<button class="btn-quiet" type="button" data-dl="'+m.id+'" data-q="original">تحميل</button>') + '</div>' +
+    (useYt ? '<p class="yt-credit">المصدر: القناة الرسمية للمخرج على يوتيوب.</p>' : '') +
     '<p class="desc">'+m.desc+'</p>' +
     '<p class="dir-line">إخراج: <b'+enCls+'>'+m.director+'</b></p>' +
     '<div class="cast-row">'+m.cast.map(function(c){ return '<span class="cast-chip"'+(m.cat==='foreign'?'':' style="direction:rtl;font-family:\'Tajawal\',sans-serif"')+'>'+c+'</span>'; }).join('')+'</div>' +
@@ -555,7 +556,7 @@ function showWatch(id){
   playerOverlay.classList.add('open'); playerOverlay.scrollTop = 0;
   document.body.style.overflow = 'hidden';
   syncListUI();
-  if(!m.yt) video.play().catch(function(){});
+  if(!useYt) video.play().catch(function(){});
 }
 function closePlayerUI(){
   if(!playerOverlay.classList.contains('open')) return;
@@ -580,7 +581,7 @@ window.addEventListener('popstate', function(){
   else if(detailOverlay.classList.contains('open')) closeDetailUI();
 });
 document.getElementById('playerClose').addEventListener('click', closePlayer);
-video.addEventListener('error', function(){ var pe=document.getElementById('playerErr'); if(pe) pe.style.display='block'; });
+video.addEventListener('error', function(){ var cm=byId[currentId]; if(cm && cm.yt && playerOverlay.classList.contains('open') && !document.querySelector('.player-box').classList.contains('yt-mode')){ var pbx=document.querySelector('.player-box'), yfx=document.getElementById('ytFrame'); pbx.classList.add('yt-mode'); video.pause(); if(yfx) yfx.src='https://www.youtube.com/embed/'+cm.yt+'?rel=0&autoplay=1&hl=ar'; return; } var pe=document.getElementById('playerErr'); if(pe) pe.style.display='block'; });
 var bigPlay = document.getElementById('bigPlay');
 function syncPlayUI(){
   var playing = !video.paused && !video.ended;
