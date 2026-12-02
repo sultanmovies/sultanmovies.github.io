@@ -773,3 +773,5 @@ body[data-page="animation"] .card-meta{color:#d6b6c4}
 @media(max-width:700px){.hero{max-height:none;min-height:46svh;padding-top:92px}.hero .meta-row{gap:5px}.hero .meta-row>span{padding:4px 8px;font-size:11.5px;white-space:nowrap;flex:none}.hero .meta-row .rating svg{width:11px;height:11px}}
 /* mobile hero: show the trend badge again */
 @media(max-width:700px){.hero .hero-tag{display:inline-flex;margin-bottom:10px}}
+/* mobile hero: whole photo visible, no description */
+@media(max-width:700px){.hero{display:block;min-height:0;max-height:none;padding:calc(68px + 56.25vw - 34px) 16px 24px}.hero-bg{inset:68px 0 auto 0;height:56.25vw;bottom:auto}.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center top}.hero p.desc{display:none!important}.hero h1{margin-bottom:12px}.hero .meta-row{margin-bottom:18px}}
