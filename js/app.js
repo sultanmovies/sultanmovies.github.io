@@ -177,16 +177,25 @@ function renderGrid(resetPages){
   });
   if(!list.length){ grid.innerHTML = emptyHtml(); document.getElementById('pager').hidden = true; return; }
   if(resetPages) pageIdx = 0;
-  var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  var pages = Math.max(1, Math.ceil(list.length / pageSize()));
   if(pageIdx > pages-1) pageIdx = pages-1;
-  grid.innerHTML = list.slice(pageIdx*PAGE_SIZE, (pageIdx+1)*PAGE_SIZE).map(function(m){ return cardHtml(m); }).join('');
+  grid.innerHTML = list.slice(pageIdx*pageSize(), (pageIdx+1)*pageSize()).map(function(m){ return cardHtml(m); }).join('');
   var pager = document.getElementById('pager');
   pager.hidden = pages <= 1;
   document.getElementById('pgInfo').innerHTML = '<span class="en">' + (pageIdx+1) + ' / ' + pages + '</span>';
   document.getElementById('pgPrev').disabled = pageIdx <= 0;
   document.getElementById('pgNext').disabled = pageIdx >= pages-1;
 }
-var PAGE_SIZE = 10;
+/* page size always fills whole rows for the current column count */
+function pageSize(){
+  var c = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cols'),10) || 2;
+  return {2:10,3:9,4:12,5:10,6:12}[c] || 10;
+}
+var _lastCols = null;
+window.addEventListener('resize', debounce(function(){
+  var c = getComputedStyle(document.documentElement).getPropertyValue('--cols');
+  if(c !== _lastCols){ _lastCols = c; if(typeof renderGrid==='function') renderGrid(true); }
+}, 150));
 var pageIdx = 0;
 function renderGridKeepPage(){ renderGrid(false); }
 function goPage(d){
