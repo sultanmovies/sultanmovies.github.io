@@ -1,3 +1,4 @@
+function rt(m){return m.rating>0?m.rating.toFixed(1):'—';}
 
 // Generated from src/. Edit modules, then run build.py.
 var byId = {}; MOVIES.forEach(function(m){ byId[m.id]=m; });
@@ -82,7 +83,7 @@ function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; 
 function cardHtml(m, rank){
   return '<button class="card" type="button" data-detail="'+m.id+'">' +
     '<span class="poster"><img src="'+m.img+'" alt="بوستر فيلم '+displayTitle(m)+'" loading="lazy" decoding="async" />' +
-    '<span class="rate-badge">'+starSvg()+'<span class="en">'+m.rating.toFixed(1)+'</span></span>' +
+    '<span class="rate-badge">'+starSvg()+'<span class="en">'+rt(m)+'</span></span>' +
     (m.short ? '<span class="dur-badge">'+m.durMin+' د</span>' : '') +
     (rank ? '<span class="rank-badge en">'+rank+'</span>' : '') + '</span>' +
     '<span class="card-body">' +
@@ -149,7 +150,7 @@ function renderFeature(col){
   featId = best.id; el.hidden = false;
   el.innerHTML = '<img src="'+best.img+'" alt="بوستر فيلم '+displayTitle(best)+'" decoding="async" />' +
     '<div class="f-info"><small>الأعلى تقييمًا</small><h3 class="'+titleCls(best,'ar-sheet','en-sheet')+'">'+displayTitle(best)+'</h3>' +
-    '<p class="f-meta"><span class="en">'+best.year+'</span> · '+best.genres.slice(0,1).join('، ')+' · ★ <span class="en">'+best.rating.toFixed(1)+'</span></p>' +
+    '<p class="f-meta"><span class="en">'+best.year+'</span> · '+best.genres.slice(0,1).join('، ')+' · ★ <span class="en">'+rt(best)+'</span></p>' +
     '<p class="f-desc">'+best.desc+'</p>' +
     '<div class="f-btns"><button class="btn-play" type="button" data-play="'+best.id+'">شاهد الآن</button><button class="btn-quiet" type="button" data-detail="'+best.id+'">تفاصيل</button></div></div>';
 }
@@ -265,7 +266,7 @@ function openDetail(id, opt){
     '<div class="sheet-hero" style="--hbg:url(\''+m.img+'\')"><img src="'+m.img+'" alt="بوستر فيلم '+displayTitle(m)+'" decoding="async" />' +
     '<button class="close-x" type="button" data-close-detail aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<div class="sheet-body"><h2 class="'+titleCls(m,'ar-sheet','en-sheet')+'">'+displayTitle(m)+'</h2>' + (m.cat === 'foreign' ? '' : '<p class="en-sub">'+m.title+'</p>') +
-    '<div class="meta-row"><span class="en" dir="ltr">'+m.year+'</span><span class="sep">·</span><span>'+m.genres.join('، ')+'</span><span class="sep">·</span><span class="rating">'+starSvg()+'<span class="en">'+m.rating.toFixed(1)+'</span></span></div>' +
+    '<div class="meta-row"><span class="en" dir="ltr">'+m.year+'</span><span class="sep">·</span><span>'+m.genres.join('، ')+'</span><span class="sep">·</span><span class="rating">'+starSvg()+'<span class="en">'+rt(m)+'</span></span></div>' +
     '<div class="sheet-actions"><button class="btn-play btn-play-big" type="button" data-play="'+m.id+'"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg> '+(hasVideo(m)?'شاهد الآن':'قريبًا')+'</button>' + (opt.random ? '<button class="btn-quiet btn-reroll" type="button" data-reroll>غيّر</button>' : '') + '</div>' +
     (!hasVideo(m) ? '<p class="sample-notice">الفيلم ده هيتضاف قريبًا.</p>' : '') +
     '<p class="desc">'+m.desc+'</p>' +
@@ -294,7 +295,7 @@ document.addEventListener('click', function(e){
   var share = e.target.closest('[data-share]');
   if(share){
     var m = byId[share.getAttribute('data-share')];
-    var text = '«' + displayTitle(m) + '» (' + m.year + ')، تقييم ' + m.rating.toFixed(1) + ' في مكتبة Sultan Movies. ده وصف فيلم، مش رابط مشاهدة.';
+    var text = '«' + displayTitle(m) + '» (' + m.year + ')، تقييم ' + rt(m) + ' في مكتبة Sultan Movies. ده وصف فيلم، مش رابط مشاهدة.';
     if(navigator.clipboard){ navigator.clipboard.writeText(text).then(function(){ toast('اتنسخ وصف الفيلم — ابعته للي تحب'); }, function(){ toast(text); }); }
     else toast(text);
     return;
@@ -408,7 +409,7 @@ function renderDeck(){
   var card = document.createElement('div');
   card.className = 'deck-card';
   card.innerHTML = '<span class="stamp like">عجبني</span><span class="stamp pass">عدّيه</span><img src="'+m.img+'" alt="بوستر فيلم '+displayTitle(m)+'" draggable="false" decoding="async" />' +
-    '<div class="shade"></div><div class="info"><h4 class="'+titleCls(m,'ar-deck','en-deck')+'">'+displayTitle(m)+'</h4>' + (m.cat === 'foreign' ? '' : '<p class="en-sub">'+m.title+'</p>') + '<p><span class="en">'+m.year+'</span> · '+CAT_LABEL[m.cat]+' · '+durAr(m.durMin)+' · '+m.genres.join('، ')+' · <span style="color:var(--mint);font-weight:900">★ '+m.rating.toFixed(1)+'</span></p></div>';
+    '<div class="shade"></div><div class="info"><h4 class="'+titleCls(m,'ar-deck','en-deck')+'">'+displayTitle(m)+'</h4>' + (m.cat === 'foreign' ? '' : '<p class="en-sub">'+m.title+'</p>') + '<p><span class="en">'+m.year+'</span> · '+CAT_LABEL[m.cat]+' · '+durAr(m.durMin)+' · '+m.genres.join('، ')+' · <span style="color:var(--mint);font-weight:900">★ '+rt(m)+'</span></p></div>';
   deckEl.appendChild(card);
   attachDrag(card);
 }
@@ -541,7 +542,7 @@ function showWatch(id){
   var rel = MOVIES.filter(function(x){ return x.id!==m.id && (x.cat===m.cat || x.genres[0]===m.genres[0]); }).slice(0,8);
   document.getElementById('watchInfo').innerHTML =
     '<h1 class="'+titleCls(m,'ar-sheet','en-sheet')+'">'+displayTitle(m)+'</h1>' +
-    '<div class="meta-row"><span class="en" dir="ltr">'+m.year+'</span><span class="sep">·</span><span>'+m.genres.join('، ')+'</span><span class="sep">·</span><span class="rating">'+starSvg()+'<span class="en">'+m.rating.toFixed(1)+'</span></span><span class="sep">·</span><span>'+m.dur+'</span></div>' +
+    '<div class="meta-row"><span class="en" dir="ltr">'+m.year+'</span><span class="sep">·</span><span>'+m.genres.join('، ')+'</span><span class="sep">·</span><span class="rating">'+starSvg()+'<span class="en">'+rt(m)+'</span></span><span class="sep">·</span><span>'+m.dur+'</span></div>' +
     (!hasVideo(m) ? '<p class="sample-notice">الفيلم ده هيتضاف قريبًا.</p>' : '') +
     '<div class="sheet-secondary"><button class="btn-quiet" type="button" data-addlist="'+m.id+'">+ قائمتي</button>' +
     '<button class="btn-quiet" type="button" data-share="'+m.id+'">مشاركة</button>' +
