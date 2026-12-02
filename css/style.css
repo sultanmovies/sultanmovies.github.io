@@ -693,7 +693,6 @@ html.pseudo-fs-on,html.pseudo-fs-on body{overflow:hidden}
 @media (min-width:600px){:root{--cols:3;--cgap:14px}}
 @media (min-width:900px){:root{--cols:4;--cgap:16px}}
 @media (min-width:1200px){:root{--cols:5;--cgap:18px}}
-@media (min-width:1500px){:root{--cols:6}}
 .grid,.watch-rel{grid-template-columns:repeat(var(--cols),minmax(0,1fr))!important;column-gap:var(--cgap)}
 .trend-grid{gap:var(--cgap)!important}
 .trend-grid .card{flex:0 0 calc((100% - (var(--cols) - 1) * var(--cgap)) / var(--cols))!important}
