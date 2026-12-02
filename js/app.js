@@ -762,3 +762,30 @@ document.getElementById('pageBack').addEventListener('click', function(){
   if(navCount > 0) history.back(); else location.replace('#/');
 });
 route();
+
+/* ---------- Carousel rails: arrows, whole cards per view ---------- */
+(function(){
+  function setup(grid){
+    if(grid.parentNode.classList.contains('rail')) return;
+    var rail=document.createElement('div'); rail.className='rail';
+    grid.parentNode.insertBefore(rail,grid); rail.appendChild(grid);
+    var prev=document.createElement('button'), next=document.createElement('button');
+    prev.className='rail-btn rail-prev'; next.className='rail-btn rail-next';
+    prev.type=next.type='button'; prev.setAttribute('aria-label','السابق'); next.setAttribute('aria-label','التالي');
+    prev.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(24 0) scale(-1 1)"/></svg>';
+    next.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    rail.appendChild(prev); rail.appendChild(next);
+    function dirSign(){ return getComputedStyle(grid).direction==='rtl' ? -1 : 1; }
+    function page(){ return grid.clientWidth; }
+    prev.addEventListener('click',function(){ grid.scrollBy({left:-dirSign()*page(),behavior:'smooth'}); });
+    next.addEventListener('click',function(){ grid.scrollBy({left:dirSign()*page(),behavior:'smooth'}); });
+    function upd(){
+      var max=grid.scrollWidth-grid.clientWidth, pos=Math.abs(grid.scrollLeft);
+      prev.classList.toggle('off',pos<4); next.classList.toggle('off',pos>max-4);
+      rail.classList.toggle('no-scroll',max<4);
+    }
+    grid.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); upd(); setTimeout(upd,600);
+  }
+  function all(){ document.querySelectorAll('.trend-grid').forEach(setup); }
+  all(); setTimeout(all,300); setTimeout(all,1200);
+})();
