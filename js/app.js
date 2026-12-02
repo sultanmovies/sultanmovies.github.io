@@ -83,6 +83,7 @@ function cardHtml(m, rank){
   return '<button class="card" type="button" data-detail="'+m.id+'">' +
     '<span class="poster"><img src="'+m.img+'" alt="بوستر فيلم '+displayTitle(m)+'" loading="lazy" decoding="async" />' +
     '<span class="rate-badge">'+starSvg()+'<span class="en">'+m.rating.toFixed(1)+'</span></span>' +
+    (m.short ? '<span class="dur-badge">'+m.durMin+' د</span>' : '') +
     (rank ? '<span class="rank-badge en">'+rank+'</span>' : '') + '</span>' +
     '<span class="card-body">' +
     '<span class="card-title '+titleCls(m,'ar-title','en-title')+'">'+displayTitle(m)+'</span>' +
@@ -116,7 +117,7 @@ var COLLECTIONS = [
  {key:"thriller", label:"إثارة", sub:"أفلام تشدّك لآخر لحظة", f:function(m){ return m.moods.indexOf("thriller")>-1; }},
  {key:"scifi", label:"خيال علمي", sub:"عوالم وأفكار كبيرة", f:function(m){ return m.moods.indexOf("scifi")>-1; }},
  {key:"drama", label:"دراما", sub:"قصص إنسانية قوية", f:function(m){ return m.moods.indexOf("drama")>-1; }},
- {key:"short", label:"قصيرة", sub:"مؤقتًا بنعرض كل الأفلام، والأفلام القصيرة هتتضاف قريب", f:function(){ return true; }}
+ {key:"short", label:"قصيرة", sub:"أفلام قصيرة (بنضيفها قريب)", f:function(m){ return m.short===true; }}
 ];
 function colByKey(k){ for(var i=0;i<COLLECTIONS.length;i++) if(COLLECTIONS[i].key===k) return COLLECTIONS[i]; return null; }
 /* home rows: one generator, each row links to its own page */
@@ -126,7 +127,7 @@ document.getElementById('rows').innerHTML = ROW_KEYS.map(function(k){
   var list = isNew ? MOVIES.slice().sort(function(a,b){ return b.year - a.year; }) : MOVIES.filter(col.f);
   return '<section class="section"><div class="section-head row-head"><div><h2>'+(isNew?'جديد':col.label==='قصيرة'?'أفلام قصيرة':col.label)+'</h2><p>'+(isNew?'أحدث الإضافات للمكتبة':col.sub)+'</p></div>' +
     '<a class="row-more" href="#/movies/'+(isNew?'all':k)+'">عرض الكل</a></div>' +
-    '<div class="trend-grid">'+list.slice(0,10).map(function(m){ return cardHtml(m); }).join('')+'</div></section>';
+    '<div class="trend-grid">'+list.slice(0,14).map(function(m){ return cardHtml(m); }).join('')+'</div></section>';
 }).join('');
 /* ---------- Browse grid ---------- */
 function normalizeAr(str){
@@ -155,6 +156,7 @@ function renderFeature(col){
 var IC_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 var IC_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 function emptyHtml(){
+  if(activeCol==='short' && !showMyListOnly && !normalizeAr(searchTerm)) return '<div class="empty-msg"><span class="empty-ic">'+IC_SEARCH+'</span><h3>الأفلام القصيرة قريبًا</h3><p>لسه بنجهّز أفلام قصيرة حقيقية وهتتضاف هنا.</p><div class="empty-act"><button class="btn-play" type="button" data-empty="clear">شوف كل الأفلام</button></div></div>';
   if(showMyListOnly && !normalizeAr(searchTerm)) return '<div class="empty-msg"><span class="empty-ic">'+IC_BOOK+'</span><h3>قائمتك لسه فاضية</h3><p>افتح أي فيلم واضغط «قائمتي» عشان تلاقيه هنا بعدين.</p><div class="empty-act"><button class="btn-play" type="button" data-empty="browse">تصفح الأفلام</button><button class="btn-quiet" type="button" data-empty="random">اختار لي فيلم</button></div></div>';
   return '<div class="empty-msg"><span class="empty-ic">'+IC_SEARCH+'</span><h3>مفيش نتيجة لـ <bdi>«'+escHtml(searchTerm.trim())+'»</bdi></h3><p>جرّب كلمة أقصر أو اسم الفيلم بالإنجليزي، أو شوف كل الأفلام.</p><div class="empty-act"><button class="btn-play" type="button" data-empty="clear">امسح البحث</button><button class="btn-quiet" type="button" data-empty="random">اختار لي فيلم</button></div></div>';
 }
@@ -189,7 +191,7 @@ function renderGrid(resetPages){
 /* page size always fills whole rows for the current column count */
 function pageSize(){
   var c = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cols'),10) || 2;
-  return {2:10,3:9,4:12,5:10,6:12}[c] || 10;
+  return {2:10,3:9,4:12,5:10,6:12,7:14}[c] || 10;
 }
 var _lastCols = null;
 window.addEventListener('resize', debounce(function(){
@@ -790,13 +792,18 @@ function route(){
     var sub = (col==='animation' || col==='short');
     document.body.classList.toggle('sub', sub);
     document.getElementById('pageHead').hidden = !sub;
+    var THEME = {short:{t:'أفلام قصيرة',s:'حكايات كاملة في دقائق'}, animation:{t:'أنيميشن',s:'رسوم متحركة للكل'}};
+    var th = (col==='short'||col==='animation') ? THEME[col] : null;
+    if(th){ document.body.setAttribute('data-page', col); document.getElementById('tbTitle').textContent = th.t; document.getElementById('tbSub').textContent = th.s; document.getElementById('tbCount').textContent = MOVIES.filter(c.f).length + ' فيلم'; }
+    else document.body.removeAttribute('data-page');
+    document.getElementById('themeBanner').hidden = !th;
     if(sub){
       document.getElementById('pageTitle').textContent = document.getElementById('browseTitle').textContent;
       document.getElementById('pageCount').textContent = MOVIES.filter(c.f).length + ' فيلم';
     }
     renderFeature(col);
     renderGrid();
-  } else { document.body.classList.remove('sub'); renderFeature(null); }
+  } else { document.body.classList.remove('sub'); document.body.removeAttribute('data-page'); document.getElementById('themeBanner').hidden = true; renderFeature(null); }
   if(view === 'swipe') startSwipe();
   syncListUI();
   window.scrollTo(0, 0);
