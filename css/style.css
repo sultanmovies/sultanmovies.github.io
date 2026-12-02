@@ -687,3 +687,13 @@ html.pseudo-fs-on,html.pseudo-fs-on body{overflow:hidden}
 .player-box.pseudo-fs .fs-top{top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px))}
 @media (max-width:360px){ .fs-top{width:40px;height:40px;top:6px;right:6px} }
 .time-label{overflow:hidden}@media (max-width:340px){.ctrl-btn.wide#speedBtn{display:none}.time-label{font-size:10.5px}}
+
+/* v8: rails, grid and related use the same columns per breakpoint */
+:root{--cols:2;--cgap:12px}
+@media (min-width:600px){:root{--cols:3;--cgap:14px}}
+@media (min-width:900px){:root{--cols:4;--cgap:16px}}
+@media (min-width:1200px){:root{--cols:5;--cgap:18px}}
+@media (min-width:1500px){:root{--cols:6}}
+.grid,.watch-rel{grid-template-columns:repeat(var(--cols),minmax(0,1fr))!important;column-gap:var(--cgap)}
+.trend-grid{gap:var(--cgap)!important}
+.trend-grid .card{flex:0 0 calc((100% - (var(--cols) - 1) * var(--cgap)) / var(--cols))!important}
