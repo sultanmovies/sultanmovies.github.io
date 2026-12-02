@@ -792,7 +792,7 @@ function route(){
     var sub = (col==='animation' || col==='short');
     document.body.classList.toggle('sub', sub);
     document.getElementById('pageHead').hidden = !sub;
-    var THEME = {short:{t:'أفلام قصيرة',s:'حكايات كاملة في دقائق'}, animation:{t:'أنيميشن',s:'رسوم متحركة للكل'}};
+    var THEME = {short:{t:'أفلام قصيرة',s:''}, animation:{t:'أنيميشن',s:'رسوم متحركة للكل'}};
     var th = (col==='short'||col==='animation') ? THEME[col] : null;
     if(th){ document.body.setAttribute('data-page', col); document.getElementById('tbTitle').textContent = th.t; document.getElementById('tbSub').textContent = th.s; document.getElementById('tbCount').textContent = MOVIES.filter(c.f).length + ' فيلم'; }
     else document.body.removeAttribute('data-page');
