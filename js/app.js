@@ -310,6 +310,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(playe
 function startDownload(id, quality){
   var m = byId[id];
   if(!hasVideo(m)){ toast('الفيلم ده هيتضاف قريبًا'); return; }
+  if(m.yt){ toast('الفيلم ده للمشاهدة على يوتيوب فقط'); return; }
   { var al=document.createElement('a'); al.href=m.video; al.target='_blank'; al.rel='noopener'; al.setAttribute('download',''); document.body.appendChild(al); al.click(); al.remove(); toast('بدأ التحميل من أرشيف الإنترنت'); return; }
   toast('بنحاول نحمّل الملف المتاح للفيلم، من غير ضمان جودة محددة');
   fetch(m.video).then(function(r){ return r.blob(); }).then(function(blob){
@@ -530,7 +531,10 @@ function showWatch(id){
   pt.textContent = displayTitle(m) + ' (' + m.year + ')';
   if(m.cat === 'foreign'){ pt.style.direction = 'ltr'; pt.style.fontFamily = "'DM Sans',sans-serif"; }
   else { pt.style.direction = 'rtl'; pt.style.fontFamily = "'Tajawal',sans-serif"; }
-  if(video.getAttribute('src') !== m.video){ video.src = m.video; }
+  var pb0 = document.querySelector('.player-box'), yf = document.getElementById('ytFrame');
+  if(!yf){ yf = document.createElement('iframe'); yf.id='ytFrame'; yf.setAttribute('allow','accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen'); yf.setAttribute('allowfullscreen',''); yf.setAttribute('referrerpolicy','strict-origin-when-cross-origin'); yf.title='مشغل يوتيوب'; pb0.appendChild(yf); }
+  if(m.yt){ pb0.classList.add('yt-mode'); video.pause(); yf.src = 'https://www.youtube.com/embed/'+m.yt+'?rel=0&autoplay=1&hl=ar&cc_lang_pref=ar'; }
+  else { pb0.classList.remove('yt-mode'); yf.removeAttribute('src'); if(video.getAttribute('src') !== m.video){ video.src = m.video; } }
   var pe=document.getElementById('playerErr'); if(pe) pe.style.display='none';
   var enCls = m.cat === 'foreign' ? ' class="en"' : '';
   var rel = MOVIES.filter(function(x){ return x.id!==m.id && (x.cat===m.cat || x.genres[0]===m.genres[0]); }).slice(0,8);
@@ -540,7 +544,8 @@ function showWatch(id){
     (!hasVideo(m) ? '<p class="sample-notice">الفيلم ده هيتضاف قريبًا.</p>' : '') +
     '<div class="sheet-secondary"><button class="btn-quiet" type="button" data-addlist="'+m.id+'">+ قائمتي</button>' +
     '<button class="btn-quiet" type="button" data-share="'+m.id+'">مشاركة</button>' +
-    '<button class="btn-quiet" type="button" data-dl="'+m.id+'" data-q="original">تحميل</button></div>' +
+    (m.yt ? '' : '<button class="btn-quiet" type="button" data-dl="'+m.id+'" data-q="original">تحميل</button>') + '</div>' +
+    (m.yt ? '<p class="yt-credit">المصدر: القناة الرسمية للمخرج على يوتيوب.</p>' : '') +
     '<p class="desc">'+m.desc+'</p>' +
     '<p class="dir-line">إخراج: <b'+enCls+'>'+m.director+'</b></p>' +
     '<div class="cast-row">'+m.cast.map(function(c){ return '<span class="cast-chip"'+(m.cat==='foreign'?'':' style="direction:rtl;font-family:\'Tajawal\',sans-serif"')+'>'+c+'</span>'; }).join('')+'</div>' +
@@ -550,12 +555,12 @@ function showWatch(id){
   playerOverlay.classList.add('open'); playerOverlay.scrollTop = 0;
   document.body.style.overflow = 'hidden';
   syncListUI();
-  video.play().catch(function(){});
+  if(!m.yt) video.play().catch(function(){});
 }
 function closePlayerUI(){
   if(!playerOverlay.classList.contains('open')) return;
   if(typeof exitFs==='function' && inFs()) exitFs();
-  video.pause();
+  video.pause(); var yf2=document.getElementById('ytFrame'); if(yf2) yf2.removeAttribute('src');
   playerOverlay.classList.remove('open');
   document.title = 'Sultan Movies';
   document.body.style.overflow = detailOverlay.classList.contains('open') ? 'hidden' : '';
