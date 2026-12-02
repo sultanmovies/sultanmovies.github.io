@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png" />
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#07070d" />
+<meta name="apple-mobile-web-app-title" content="Sultan Movies" />
+<title>Sultan Movies — شاهد وحمّل أفلامك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css?v=8" />
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#/" aria-label="Sultan Movies">
+    <span class="dot"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+    <span>Sultan Movies</span>
+  </a>
+  <nav class="nav">
+    <a href="#/" data-nav="home">الرئيسية</a>
+    <a href="#/movies/animation" data-nav="animation">أنيميشن</a>
+    <a href="#/movies/short" data-nav="short">أفلام قصيرة</a>
+    <a href="#/list" data-nav="list">قائمتي <span class="nav-count" id="navCount">0</span></a>
+    <a href="#/" id="navRandom">عشوائي</a>
+  </nav>
+  <div class="top-actions">
+    <label class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="searchInput" type="search" placeholder="ابحث…" aria-label="ابحث عن فيلم" enterkeyhint="search" />
+    </label>
+    <button class="list-btn" id="myListBtn" type="button">
+      قائمتي
+      <span class="count" id="myListCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" data-v="home">
+    <div class="hero-bg"><img src="assets/hero-seeko.jpg" alt="أبطال فيلم سيكو سيكو" fetchpriority="high" decoding="async" /></div>
+    <div class="hero-inner">
+      <span class="hero-tag"><span class="flame">◆</span> رقم 1 في الترند هذا الأسبوع</span>
+      <h1 class="ar-h1">سيكو سيكو</h1>
+      <div class="meta-row">
+        <span class="rating"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg><span class="en">7.5</span></span>
+        <span class="en">2025</span><span>ساعتان ودقيقة</span><span>كوميديا</span>
+        <span class="quality">HD</span>
+      </div>
+      <p class="desc">يحصل (سليم) وابن عمه (يحيى) على ميراث عمهما المتوفي، ثم يكتشفان أن الميراث عبارة عن سلع غير مشروعة، فيحاولان التصرف فيها وبيعها من خلال ابتكار لعبة إلكترونية.</p>
+      <div class="hero-cta">
+        <button class="btn-play" type="button" data-play="seeko"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg> شاهد الآن</button>
+        <button class="btn-ghost" type="button" data-detail="seeko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg> التفاصيل</button>
+        <button class="btn-ghost" type="button" data-addlist="seeko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> قائمتي</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING -->
+  <section class="section" id="trending" data-v="home">
+    <div class="section-head">
+      <h2>ترند</h2>
+      <p id="trendBasis"></p>
+    </div>
+    <div class="trend-grid" id="trendGrid"></div>
+    <p class="trend-freshness" id="trendFreshness"></p>
+  </section>
+
+  <!-- QUICK PICK entry -->
+  <section class="section promo" data-v="home">
+    <a class="swipe-promo" href="#/swipe"><span><b>مش عارف تختار؟</b><small>اختيار سريع: اسحب واحنا نطلعلك 3 أفلام لليلة</small></span><i>←</i></a>
+  </section>
+
+  <!-- HOME ROWS (generated) -->
+  <div id="rows" data-v="home"></div>
+
+  <!-- SWIPE DECK -->
+  <section class="section" id="swipe" data-v="swipe">
+    <div class="swipe-wrap">
+      <div class="swipe-copy">
+        <h2>اختيار سريع — قرر في ثواني</h2>
+        <p>مش عارف تختار؟ اسحب يمين لو الفيلم عجبك، وشمال لو لا. هنطلع لك 3 أفلام على ذوقك لليلة دي.</p>
+        <div class="swipe-steps">
+          <div><span class="n">1</span> اسحب الكارت أو استخدم الزراير</div>
+          <div><span class="n">2</span> القلوب اللي تدوسها بتتجمع عندك</div>
+          <div><span class="n">3</span> في النهاية: 3 اختيارات لليلة واحدة</div>
+        </div>
+        <button class="btn-play start-swipe" id="startSwipeBtn" type="button">ابدأ الاختيار السريع</button>
+      </div>
+      <div class="deck-zone" id="deckZone" hidden>
+        <div class="deck" id="deck"></div>
+        <div class="deck-progress" id="deckProgress"></div>
+        <p class="taste-note">اختيار سريع بيفتكر اختياراتك على المتصفح ده بس. شفته مش معناها عجبني. <button type="button" id="resetTaste" class="reset-taste">تصفير الذوق</button></p>
+        <div class="deck-actions">
+          <button class="btn-quiet" id="undoBtn" type="button" disabled>تراجع</button>
+          <button class="round-btn like" id="likeBtn" type="button" aria-label="عاجبني">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.3.9 4.3 2.3C13 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>
+          </button>
+          <button class="round-btn pass" id="passBtn" type="button" aria-label="مش عاجبني — اللي بعده">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <button class="btn-quiet" id="seenBtn" type="button" title="شفته قبل كده">شفته</button>
+        </div>
+        <div class="picks-head" id="picksHead">
+          <h3>ليلة سينمائية جاهزة</h3>
+          <p id="picksSub"></p>
+          <button class="btn-quiet add-picks" id="addPicksBtn" type="button">أضف الـ3 لقائمتي</button>
+        </div>
+        <div class="picks" id="picks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROWSE -->
+  <section class="section" id="browse" data-v="browse">
+    <div class="page-head" id="pageHead" hidden>
+      <button type="button" id="pageBack" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <h1 id="pageTitle"></h1>
+      <span id="pageCount"></span>
+    </div>
+    <div class="section-head">
+      <h2 id="browseTitle">الأفلام</h2>
+      <p id="browseSub">ابحث بالاسم من فوق، أو اختار قسم</p>
+    </div>
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="feature" id="feature" hidden></div>
+    <div class="grid" id="movieGrid"></div>
+    <div class="pager" id="pager" hidden><button class="btn-quiet" id="pgPrev" type="button">السابق ›</button><span class="pg-info" id="pgInfo"></span><button class="btn-quiet" id="pgNext" type="button">‹ التالي</button></div>
+  </section>
+</main><footer class="tmdb-credit"><img src="assets/tmdb.svg" alt="TMDB"/><p>مصدر بيانات وصور الأفلام: TMDB</p><p lang="en" dir="ltr">This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></footer>
+
+<footer>
+  <div class="f-in">
+    <span class="logo" style="font-size:20px"><span class="dot" style="width:28px;height:28px;border-radius:9px"><svg viewBox="0 0 24 24" fill="#fff" style="width:13px;height:13px"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Sultan Movies</span></span>
+    <span>أفلام مصرية وعربية وأجنبية — شاهد أو حمّل بدوسة واحدة، من غير لف ودوران.</span>
+  </div>
+</footer>
+
+<!-- DETAIL -->
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="detailSheet"></div>
+</div>
+
+<!-- PLAYER -->
+<div class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true">
+  <div class="player-top">
+    <button class="close-x" style="position:static" id="playerClose" type="button" aria-label="إغلاق المشغل">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h3 class="en" id="playerTitle">—</h3>
+  </div>
+  <div class="player-stage">
+    <div class="player-box">
+      <video id="video" playsinline preload="metadata"></video>
+      <div id="playerErr" style="display:none;position:absolute;inset:auto 0 90px 0;text-align:center;color:#fff;font-weight:800;background:rgba(229,83,75,.85);padding:10px">تعذّر تشغيل الفيديو. تأكد من الرابط أو الملف.</div>
+      <button class="fs-toggle fs-top" id="fsTop" type="button" aria-label="ملء الشاشة"><svg class="i-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+      <button class="big-play" id="bigPlay" type="button" aria-label="تشغيل">
+        <span><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      </button>
+      <div class="controls">
+        <div class="progress" id="progress"><div class="track"><div class="fill" id="progressFill"></div></div></div>
+        <div class="ctrl-row">
+          <button class="ctrl-btn" id="playPauseBtn" type="button" aria-label="تشغيل / إيقاف">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+          <button class="ctrl-btn wide" id="back10" type="button" aria-label="رجوع 10 ثواني">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9l5 4"/><path d="M6 9h7a5 5 0 0 1 0 10h-2"/></svg><span class="en" dir="ltr">-10</span>
+          </button>
+          <button class="ctrl-btn wide" id="fwd10" type="button" aria-label="تقديم 10 ثواني"><span class="en" dir="ltr">+10</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m13 5 5 4-5 4"/><path d="M18 9h-7a5 5 0 0 0 0 10h2"/></svg>
+          </button>
+          <span class="time-label" id="timeLabel">0:00 / 0:00</span>
+          <span class="ctrl-spacer"></span>
+          <button class="ctrl-btn wide" id="speedBtn" type="button" aria-label="سرعة التشغيل">1x</button>
+          <button class="ctrl-btn" id="muteBtn" type="button" aria-label="كتم الصوت">
+            <svg id="volIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+            <svg id="muteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
+          </button>
+          <button class="ctrl-btn fs-toggle" id="fsBtn" type="button" aria-label="ملء الشاشة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="watch-info" id="watchInfo"></div>
+  <p class="player-hint">مسافة للتشغيل والإيقاف · الأسهم للتقديم والرجوع 10 ثواني</p>
+</div>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="التنقل">
+  <a href="#/" class="bn-item" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>
+  <a href="#/movies/animation" class="bn-item" data-nav="animation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3"/><path d="M9 9.5h.01M15 9.5h.01"/></svg><span>أنيميشن</span></a>
+  <a href="#/movies/short" class="bn-item" data-nav="short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg><span>أفلام قصيرة</span></a>
+  <a href="#/list" class="bn-item" data-nav="list" id="bnList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z"/></svg><span>قائمتي</span><i class="bn-count" id="bnCount">0</i></a>
+  <button type="button" class="bn-item" id="bnRandom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg><span>عشوائي</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="js/catalog.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
+</body>
+</html>
